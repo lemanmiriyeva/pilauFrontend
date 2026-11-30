@@ -57,18 +57,24 @@ export default function Page() {
     // Sənədi imzalayan şəxs - yalnız rəhbərlik (nazir, nazir müavinləri)
     const [signerOptions, setSignerOptions] = useState([]);
     const [signerId, setSignerId] = useState('');
+    const [formValues, setFormValues] = useState({});
+
+    const selectedActivity = formValues.fealiyyet_sahesi;
+
     // Fəaliyyət sahəsi dəyişəndə başqa sahənin bəndləri seçimdən çıxarılır.
     useEffect(() => {
         const bendField = (schema?.form_fields || []).find((x) => x.type === 'checkbox_list');
         if (!bendField) return;
-        const group = ACTIVITY_TO_BEND_GROUP[formValues.fealiyyet_sahesi];
+        const group = ACTIVITY_TO_BEND_GROUP[selectedActivity];
         const allowed = new Set((bendField.options || []).filter((o) => o.group === group).map((o) => o.key));
-        const current = formValues[bendField.key] || [];
-        const next = current.filter((k) => allowed.has(k));
-        if (next.length !== current.length) {
-            setFormValues((prev) => ({...prev, [bendField.key]: next}));
-        }
-    }, [formValues.fealiyyet_sahesi, schema]);
+        setFormValues((prev) => {
+            const current = prev[bendField.key] || [];
+            const next = current.filter((k) => allowed.has(k));
+            if (next.length === current.length) return prev;
+            return {...prev, [bendField.key]: next};
+        });
+    }, [selectedActivity, schema]);
+
     useEffect(() => {
         service_api.get(NEXT_API_ENDPOINTS.LICENSES.SIGNER_CANDIDATES)
             .then((res) => setSignerOptions(Array.isArray(res.data) ? res.data : []))
@@ -106,7 +112,6 @@ export default function Page() {
 
     const [files, setFiles] = useState({});
 
-    const [formValues, setFormValues] = useState({});
 
     // Seçilmiş təşkilata təyin olunmuş nomenklaturalar (yalnız onlar autocomplete-də göstərilir).
     const [orgNomenclatures, setOrgNomenclatures] = useState([]);
