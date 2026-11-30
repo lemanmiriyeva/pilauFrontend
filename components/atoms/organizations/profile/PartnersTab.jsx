@@ -17,7 +17,7 @@ import {handleError} from "@/app/utils";
 import {GOV} from "@/components/theme/govColors";
 import {SimpleTable} from "./shared";
 
-/** Təşkilatın partnyor şirkətləri. Nazirlik admini (canAssign) mövcud partnyoru təyin edə/götürə bilər. */
+/** Təşkilatın vendor şirkətləri. Nazirlik admini (canAssign) mövcud vendoru təyin edə/götürə bilər. */
 export default function PartnersTab({orgId, canAssign, onChanged}) {
     const {enqueueSnackbar} = useSnackbar();
     const router = useRouter();
@@ -54,7 +54,7 @@ export default function PartnersTab({orgId, canAssign, onChanged}) {
         setSaving(true);
         try {
             await service_api.post(NEXT_API_ENDPOINTS.ORGANIZATIONS.ORG_PARTNERS(orgId), {partner_ids: picked.map((p) => p.id)});
-            enqueueSnackbar('Partnyor şirkət təşkilata təyin olundu.', {variant: 'success'});
+            enqueueSnackbar('Vendor şirkət təşkilata təyin olundu.', {variant: 'success'});
             setPicked([]);
             await load();
             onChanged && onChanged();
@@ -98,7 +98,7 @@ export default function PartnersTab({orgId, canAssign, onChanged}) {
         <Box>
             <Box sx={{display: 'flex', justifyContent: 'flex-end', mb: 1}}>
                 <Button onClick={() => router.push(APP_ROUTES.PARTNYORLAR)} sx={{textTransform: 'none', fontWeight: 600, color: GOV.navySoft}}>
-                    Bütün partnyor şirkətlər →
+                    Bütün vendor şirkətlər →
                 </Button>
             </Box>
             {canAssign && (
@@ -108,8 +108,8 @@ export default function PartnersTab({orgId, canAssign, onChanged}) {
                         getOptionLabel={(o) => `${o.name}${o.voen ? ' · ' + o.voen : ''}`}
                         isOptionEqualToValue={(o, v) => o.id === v.id}
                         onChange={(_, v) => setPicked(v)}
-                        noOptionsText="Təyin ediləcək partnyor şirkət yoxdur"
-                        renderInput={(p) => <TextField {...p} label="Partnyor şirkət təyin et"/>}
+                        noOptionsText="Təyin ediləcək vendor şirkət yoxdur"
+                        renderInput={(p) => <TextField {...p} label="Vendor şirkət təyin et"/>}
                         sx={{flex: '1 1 360px', backgroundColor: '#fff'}}
                     />
                     <Button variant="contained" onClick={assign} disabled={saving || !picked.length}
@@ -121,7 +121,7 @@ export default function PartnersTab({orgId, canAssign, onChanged}) {
             {loading ? (
                 <Box sx={{display: 'flex', justifyContent: 'center', py: 5}}><CircularProgress size={22}/></Box>
             ) : (
-                <SimpleTable columns={columns} rows={rows} empty="Bu təşkilata hələ partnyor şirkət təyin olunmayıb."/>
+                <SimpleTable columns={columns} rows={rows} empty="Bu təşkilata hələ vendor şirkət təyin olunmayıb."/>
             )}
         </Box>
     );

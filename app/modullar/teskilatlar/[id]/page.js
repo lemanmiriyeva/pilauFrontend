@@ -66,7 +66,7 @@ const TABS = [
     {key: 'licenses', label: 'Lisenziyalar', count: 'license_count'},
     {key: 'permits', label: 'İcazə sənədləri', count: 'permit_count'},
     {key: 'nomenclature', label: 'Nomenklatura', count: 'nomenclature_count'},
-    {key: 'partners', label: 'Partnyor şirkətlər', count: 'partner_count'},
+    {key: 'partners', label: 'Vendor şirkətlər', count: 'partner_count'},
     {key: 'activity', label: 'Fəaliyyətə dair sənədlər', count: 'activity_document_count'},
     {key: 'subordinates', label: 'Tabeli qurumlar', count: 'subordinate_count'},
     {key: 'equipment', label: 'Əsas avadanlıqlar', count: 'equipment_count'},

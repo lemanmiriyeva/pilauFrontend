@@ -41,6 +41,9 @@ const DOC_TYPE = 'xususi_lisenziya';
 const LICENSE_TITLE = 'Lisenziya';
 
 
+// Fəaliyyət sahəsi -> istinad maddəsi bəndlərinin qrupu (backend: field_schema.ACTIVITY_TO_BEND_GROUP)
+const ACTIVITY_TO_BEND_GROUP = {herbi_texnika: 'texnika', silah: 'silah', doyus_sursati: 'sursat'};
+
 export default function Page() {
 
     const router = useRouter();
@@ -54,6 +57,18 @@ export default function Page() {
     // Sənədi imzalayan şəxs - yalnız rəhbərlik (nazir, nazir müavinləri)
     const [signerOptions, setSignerOptions] = useState([]);
     const [signerId, setSignerId] = useState('');
+    // Fəaliyyət sahəsi dəyişəndə başqa sahənin bəndləri seçimdən çıxarılır.
+    useEffect(() => {
+        const bendField = (schema?.form_fields || []).find((x) => x.type === 'checkbox_list');
+        if (!bendField) return;
+        const group = ACTIVITY_TO_BEND_GROUP[formValues.fealiyyet_sahesi];
+        const allowed = new Set((bendField.options || []).filter((o) => o.group === group).map((o) => o.key));
+        const current = formValues[bendField.key] || [];
+        const next = current.filter((k) => allowed.has(k));
+        if (next.length !== current.length) {
+            setFormValues((prev) => ({...prev, [bendField.key]: next}));
+        }
+    }, [formValues.fealiyyet_sahesi, schema]);
     useEffect(() => {
         service_api.get(NEXT_API_ENDPOINTS.LICENSES.SIGNER_CANDIDATES)
             .then((res) => setSignerOptions(Array.isArray(res.data) ? res.data : []))
@@ -753,16 +768,8 @@ export default function Page() {
             }
 
 
-            fd.append('fin_kod', applicant.fin_kod);
 
 
-            fd.append('department', applicant.department);
-
-
-            fd.append('position', applicant.position);
-
-
-            fd.append('phone', applicant.phone);
 
 
             fd.append('email', applicant.email);
@@ -1289,24 +1296,10 @@ export default function Page() {
                             </TextField>
 
 
-                            <TextField
-                                size="small"
-                                label="FİN kod"
-                                value={applicant.fin_kod}
-                                onChange={(e) => setApplicant((p) => ({
-                                    ...p, fin_kod: e.target.value
-                                }))}
-                            />
+                            
 
 
-                            <TextField
-                                size="small"
-                                label="Telefon nömrəsi"
-                                value={applicant.phone}
-                                onChange={(e) => setApplicant((p) => ({
-                                    ...p, phone: e.target.value
-                                }))}
-                            />
+                            
 
 
                             <TextField
@@ -1319,24 +1312,10 @@ export default function Page() {
                             />
 
 
-                            <TextField
-                                size="small"
-                                label="Departament/Şöbə"
-                                value={applicant.department}
-                                onChange={(e) => setApplicant((p) => ({
-                                    ...p, department: e.target.value
-                                }))}
-                            />
+                            
 
 
-                            <TextField
-                                size="small"
-                                label="Vəzifə"
-                                value={applicant.position}
-                                onChange={(e) => setApplicant((p) => ({
-                                    ...p, position: e.target.value
-                                }))}
-                            />
+                            
 
                         </Box>
 
@@ -1374,7 +1353,10 @@ export default function Page() {
                             {(() => {
                                 const bendField = schema.form_fields.find((x) => x.type === 'checkbox_list');
                                 const selectedBends = bendField ? (formValues[bendField.key] || []) : [];
-                                const allBendKeys = bendField ? (bendField.options || []).map((o) => o.key) : [];
+                                const activityGroup = ACTIVITY_TO_BEND_GROUP[formValues.fealiyyet_sahesi];
+                                const allBendKeys = bendField && activityGroup
+                                    ? (bendField.options || []).filter((o) => o.group === activityGroup).map((o) => o.key)
+                                    : [];
                                 const kateqoriyaLabel = (allBendKeys.length > 0 && allBendKeys.every((k) => selectedBends.includes(k)))
                                     ? 'Ümumi Lisenziya'
                                     : 'Xüsusi Lisenziya';
@@ -1403,7 +1385,9 @@ export default function Page() {
                                          */
 
                                         const groups = [];
-                                        (f.options || []).forEach((opt) => {
+                                        const areaGroup = ACTIVITY_TO_BEND_GROUP[formValues.fealiyyet_sahesi];
+                                        // Yalnız seçilmiş fəaliyyət sahəsinin bəndləri açılır.
+                                        (f.options || []).filter((opt) => opt.group === areaGroup).forEach((opt) => {
                                             let g = groups.find((x) => x.group === opt.group);
                                             if (!g) {
                                                 g = {group: opt.group, group_label: opt.group_label, items: []};
@@ -1426,7 +1410,7 @@ export default function Page() {
                                                         {numberLabel}{f.required ? ' *' : ''}
                                                     </Typography>
                                                     {(() => {
-                                                        const allKeys = (f.options || []).map((o) => o.key);
+                                                        const allKeys = allBendKeys;
                                                         const allSelected = allKeys.length > 0 && allKeys.every((k) => selected.includes(k));
                                                         return (
                                                             <Button
@@ -1440,6 +1424,12 @@ export default function Page() {
                                                         );
                                                     })()}
                                                 </Box>
+
+                                                {groups.length === 0 && (
+                                                    <Typography sx={{fontSize: 12.5, color: GOV.textMuted}}>
+                                                        Bəndləri görmək üçün əvvəlcə fəaliyyət sahəsini seçin.
+                                                    </Typography>
+                                                )}
 
                                                 {groups.map((g) => (
                                                     <Box key={g.group} sx={{mb: 1.5}}>

@@ -27,7 +27,7 @@ function errorText(e) {
     return handleError(e);
 }
 
-/** Partnyor şirkət yaratma/redaktə pəncərəsi (yalnız Nazirlik admini). */
+/** Vendor şirkət yaratma/redaktə pəncərəsi (yalnız Nazirlik admini). */
 export default function PartnerFormDialog({open, item, orgOptions, onClose, onSaved}) {
     const [form, setForm] = useState(EMPTY);
     const [saving, setSaving] = useState(false);
@@ -65,7 +65,7 @@ export default function PartnerFormDialog({open, item, orgOptions, onClose, onSa
 
     return (
         <Dialog open={open} onClose={() => !saving && onClose()} fullWidth maxWidth="md">
-            <DialogTitle sx={{fontWeight: 800}}>{item ? 'Partnyor şirkəti redaktə et' : 'Yeni partnyor şirkət'}</DialogTitle>
+            <DialogTitle sx={{fontWeight: 800}}>{item ? 'Vendor şirkəti redaktə et' : 'Yeni vendor şirkət'}</DialogTitle>
             <DialogContent>
                 <Box sx={{display: 'grid', gridTemplateColumns: {xs: '1fr', sm: '1fr 1fr'}, gap: 2, mt: 1}}>
                     <TextField size="small" label="Şirkətin adı" required value={form.name} onChange={set('name')}

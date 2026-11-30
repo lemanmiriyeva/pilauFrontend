@@ -111,15 +111,15 @@ export default function Page() {
                 <Typography sx={{fontSize: 12.5, color: GOV.textMuted, mb: 3}}>
                     <Link component="button" onClick={() => router.push(APP_ROUTES.HOME)} sx={{fontSize: 12.5, color: GOV.textMuted, textDecoration: 'none'}}>Ana səhifə</Link>
                     {' / '}
-                    <span style={{fontWeight: 700, color: GOV.textPrimary}}>Partnyor şirkətlər</span>
+                    <span style={{fontWeight: 700, color: GOV.textPrimary}}>Vendor şirkətlər</span>
                 </Typography>
 
                 <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 3}}>
-                    <Typography sx={{fontSize: 22, fontWeight: 800, color: GOV.textPrimary}}>Partnyor şirkətlər</Typography>
+                    <Typography sx={{fontSize: 22, fontWeight: 800, color: GOV.textPrimary}}>Vendor şirkətlər</Typography>
                     {isAdmin && (
                         <Button variant="contained" startIcon={<AddIcon/>} onClick={() => setDialog({open: true, item: null})}
                                 sx={{backgroundColor: GOV.navy, textTransform: 'none', fontWeight: 700, fontSize: 13, '&:hover': {backgroundColor: GOV.navyMid}}}>
-                            Yeni partnyor şirkət
+                            Yeni vendor şirkət
                         </Button>
                     )}
                 </Box>
@@ -131,7 +131,7 @@ export default function Page() {
                 {loading ? (
                     <Box sx={{display: 'flex', justifyContent: 'center', py: 6}}><CircularProgress size={24}/></Box>
                 ) : (
-                    <SimpleTable columns={columns} rows={rows} empty="Partnyor şirkət tapılmadı."/>
+                    <SimpleTable columns={columns} rows={rows} empty="Vendor şirkət tapılmadı."/>
                 )}
 
                 {isAdmin && (
