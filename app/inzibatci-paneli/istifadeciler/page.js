@@ -637,6 +637,14 @@ export default function Page() {
                                             }}
                                         >
                                             {u.full_name}
+                                            {u.is_on_leave && (
+                                                <Box component="span" sx={{
+                                                    ml: 1, px: 0.8, py: 0.2, borderRadius: 1, fontSize: 10.5, fontWeight: 700,
+                                                    backgroundColor: '#FFF4E5', color: '#B26A00',
+                                                }}>
+                                                    Məzuniyyətdə
+                                                </Box>
+                                            )}
                                         </Typography>
 
                                         <Typography

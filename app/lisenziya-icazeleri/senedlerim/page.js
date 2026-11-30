@@ -108,7 +108,7 @@ function DocRow({doc, mode, busy, onOpen, onOpenCertificate, onApprove, onReject
             <Box sx={{display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0, flexWrap: 'wrap'}}>
                 {isPending ? (
                     <Typography sx={{fontSize: 12, fontWeight: 700, color: GOV.textMuted, mr: 0.5}}>
-                        {doc.approval_stage}-ci mərhələ
+                        {{2: 'Təsdiq', 3: 'İmzalama'}[doc.approval_stage] || `${doc.approval_stage}-ci mərhələ`}
                     </Typography>
                 ) : (
                     <StatusChip status={doc.status}/>
@@ -224,12 +224,12 @@ export default function Page() {
         }
     }, []);
 
-    /* Təsdiq gözləyən sənədlər (1-ci və 2-ci mərhələ birlikdə) */
+    /* Təsdiq gözləyən sənədlər (Təsdiq və İmzalama mərhələsi birlikdə) */
     const loadPending = useCallback(async () => {
         try {
             const [s1, s2] = await Promise.all([
-                service_api.get(`${NEXT_API_ENDPOINTS.LICENSES.PERMIT_LIST}?approval_stage=1`),
                 service_api.get(`${NEXT_API_ENDPOINTS.LICENSES.PERMIT_LIST}?approval_stage=2`),
+                service_api.get(`${NEXT_API_ENDPOINTS.LICENSES.PERMIT_LIST}?approval_stage=3`),
             ]);
             setPendingDocs([...asList(s1.data), ...asList(s2.data)]);
         } catch (e) {

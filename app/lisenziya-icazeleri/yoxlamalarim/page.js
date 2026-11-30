@@ -30,7 +30,7 @@ import AppShell from "@/components/atoms/AppShell";
        gomrukden_azadolma: 'edv-guzesti', edvden_azadolma: 'edv-guzesti',
    };
 
-   function DocRow({doc, onApprove, onReject, busy}) {
+   function DocRow({doc, onApprove, onReject, busy, stage}) {
            return (
                    <Box sx={{
                            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2,
@@ -72,7 +72,7 @@ import AppShell from "@/components/atoms/AppShell";
                                        '&:hover': {backgroundColor: GOV.navyMid},
                                    }}
                                >
-                                   Təsdiqlə
+                                   {stage === 3 ? 'İmzala' : 'Təsdiqlə'}
                                </Button>
                        </Box>
                </Box>
@@ -82,8 +82,8 @@ import AppShell from "@/components/atoms/AppShell";
 export default function Page() {
        const router = useRouter();
        const {enqueueSnackbar} = useSnackbar();
-       const [stage, setStage] = useState(1);
-       const [docsByStage, setDocsByStage] = useState({1: null, 2: null});
+       const [stage, setStage] = useState(2);
+       const [docsByStage, setDocsByStage] = useState({2: null, 3: null});
        const [loading, setLoading] = useState(true);
        const [busyId, setBusyId] = useState(null);
        const [rejectTarget, setRejectTarget] = useState(null);
@@ -105,8 +105,8 @@ export default function Page() {
            };
    
            useEffect(() => {
-                   load(1);
                    load(2);
+                   load(3);
                }, []);
    
            const removeFromList = (docId) => {
@@ -120,7 +120,7 @@ export default function Page() {
                setBusyId(doc.id);
                try {
                        await service_api.post(NEXT_API_ENDPOINTS.LICENSES.PERMIT_APPROVE(doc.id), {});
-                       enqueueSnackbar(`${doc.number} təsdiqləndi.`, {variant: 'success', autoHideDuration: 2500});
+                       enqueueSnackbar(stage === 3 ? `${doc.number} imzalandı.` : `${doc.number} təsdiqləndi.`, {variant: 'success', autoHideDuration: 2500});
                        removeFromList(doc.id);
                    } catch (e) {
                        enqueueSnackbar(e?.response?.data?.detail || handleError(e), {variant: 'error'});
@@ -156,8 +156,8 @@ export default function Page() {
            };
    
            const docs = docsByStage[stage];
-       const stage1Count = docsByStage[1]?.length ?? null;
        const stage2Count = docsByStage[2]?.length ?? null;
+       const stage3Count = docsByStage[3]?.length ?? null;
    
            return (
                <AppShell>
@@ -178,16 +178,15 @@ export default function Page() {
                                Yoxlamalarım
                            </Typography>
                            <Typography sx={{fontSize: 13, color: GOV.textMuted, mt: 0.5, mb: 3}}>
-                               Sizə göndərilmiş, hazırda gözləyən sənədlər. Yalnız sizin icraçı təyin olunduğunuz
-                               mərhələdəki sənədlər göstərilir.
+                               Sizin təsdiq (Təsdiq mərhələsi) və ya imza (İmzalama mərhələsi) hüququnuz çərçivəsində gözləyən sənədlər.
                            </Typography>
            
                            <Tabs
                                value={stage} onChange={(e, v) => setStage(v)}
                                sx={{mb: 2, minHeight: 36, '& .MuiTab-root': {minHeight: 36, textTransform: 'none', fontWeight: 700, fontSize: 13}}}
                            >
-                               <Tab value={1} label={`1-ci mərhələ${stage1Count !== null ? ` (${stage1Count})` : ''}`}/>
-                               <Tab value={2} label={`2-ci mərhələ${stage2Count !== null ? ` (${stage2Count})` : ''}`}/>
+                               <Tab value={2} label={`Təsdiq${stage2Count !== null ? ` (${stage2Count})` : ''}`}/>
+                               <Tab value={3} label={`İmzalama${stage3Count !== null ? ` (${stage3Count})` : ''}`}/>
                            </Tabs>
        
                        <Box sx={{backgroundColor: '#fff', border: `1px solid ${GOV.cardBorder}`, borderRadius: 2, overflow: 'hidden'}}>
@@ -205,7 +204,7 @@ export default function Page() {
                                ) : (
                                    docs.map((doc) => (
                                            <DocRow
-                                           key={doc.id} doc={doc} busy={busyId === doc.id}
+                                           key={doc.id} doc={doc} stage={stage} busy={busyId === doc.id}
                                            onApprove={handleApprove} onReject={openReject}
                                        />
                                    ))
