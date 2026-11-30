@@ -777,7 +777,6 @@ export default function Page() {
 
 
 
-            fd.append('email', applicant.email);
 
 
             /*
@@ -1307,14 +1306,7 @@ export default function Page() {
                             
 
 
-                            <TextField
-                                size="small"
-                                label="Elektron poçt ünvanı"
-                                value={applicant.email}
-                                onChange={(e) => setApplicant((p) => ({
-                                    ...p, email: e.target.value
-                                }))}
-                            />
+
 
 
                             
