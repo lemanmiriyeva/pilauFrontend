@@ -6,6 +6,9 @@ import Link from '@mui/material/Link';
 import CircularProgress from '@mui/material/CircularProgress';
 import Switch from '@mui/material/Switch';
 import Chip from '@mui/material/Chip';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import FormControl from '@mui/material/FormControl';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import {useRouter} from "next/navigation";
 import {useSnackbar} from "notistack";
@@ -27,24 +30,42 @@ const switchSx = {
     '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {backgroundColor: GOV.navySoft},
 };
 
-function UserChips({users, emptyText}) {
-    if (!users || users.length === 0) {
-        return <Typography sx={{fontSize: 12, color: GOV.textMuted}}>{emptyText}</Typography>;
+const selectSx = {
+    backgroundColor: '#fff', fontSize: 13.5, borderRadius: 1.5, minWidth: 240,
+    '& .MuiSelect-select': {py: 1},
+    '& .MuiOutlinedInput-notchedOutline': {borderColor: GOV.cardBorder},
+};
+
+/* Yalnız hüququ olan istifadəçilər seçimdə görünür; məzuniyyətdə olanın qarşısında qeyd olunur. */
+function UserSelect({users, value, onChange, disabled, emptyLabel, noUsersText}) {
+    const list = users || [];
+    if (list.length === 0) {
+        return <Typography sx={{fontSize: 12, color: GOV.textMuted}}>{noUsersText}</Typography>;
     }
     return (
-        <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
-            {users.map((u) => (
-                <Chip
-                    key={u.id} size="small"
-                    label={u.on_leave ? `${u.full_name} · məzuniyyətdə` : u.full_name}
-                    sx={{
-                        fontSize: 11.5, fontWeight: 600,
-                        backgroundColor: u.on_leave ? '#FFF4E5' : `${GOV.navy}0F`,
-                        color: u.on_leave ? '#B26A00' : GOV.textPrimary,
-                    }}
-                />
-            ))}
-        </Box>
+        <FormControl size="small">
+            <Select
+                displayEmpty value={value || ''} disabled={disabled} sx={selectSx}
+                onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)}
+                renderValue={(v) => {
+                    const u = list.find((x) => x.id === v);
+                    if (!u) return <span style={{color: GOV.textMuted}}>{emptyLabel}</span>;
+                    return u.on_leave ? `${u.full_name} — məzuniyyətdədir` : u.full_name;
+                }}
+            >
+                <MenuItem value=""><em>{emptyLabel}</em></MenuItem>
+                {list.map((u) => (
+                    <MenuItem key={u.id} value={u.id}>
+                        {u.full_name}{u.position ? ` · ${u.position}` : ''}
+                        {u.on_leave && (
+                            <Box component="span" sx={{ml: 1, fontSize: 11.5, fontWeight: 700, color: '#B26A00'}}>
+                                məzuniyyətdədir
+                            </Box>
+                        )}
+                    </MenuItem>
+                ))}
+            </Select>
+        </FormControl>
     );
 }
 
@@ -97,12 +118,12 @@ export default function Page() {
         }
     };
 
-    const toggleApprovalStage = async (row, value) => {
+    const saveRow = async (row, patch) => {
         setSavingKey(row.doc_type);
-        setRows((prev) => prev.map((r) => (r.doc_type === row.doc_type ? {...r, stage2_enabled: value} : r)));
+        setRows((prev) => prev.map((r) => (r.doc_type === row.doc_type ? {...r, ...patch} : r)));
         try {
             await service_api.put(NEXT_API_ENDPOINTS.WORKFLOW.WORKFLOW_CONFIG, {
-                doc_type: row.doc_type, stage2_enabled: value,
+                doc_type: row.doc_type, ...patch,
             });
             enqueueSnackbar('Yadda saxlanıldı.', {variant: 'success', autoHideDuration: 1800});
         } catch (e) {
@@ -142,8 +163,9 @@ export default function Page() {
                     <InfoOutlinedIcon sx={{fontSize: 20, color: GOV.navySoft, mt: 0.2}}/>
                     <Typography sx={{fontSize: 13, color: GOV.textMuted, lineHeight: 1.6}}>
                         Hər sənəd növü 3 mərhələdən keçir: <b>1. Yoxlama</b> (operator yoxlayır), <b>2. Təsdiq</b>
-                        {' '}(həmin sənəd növü üzrə təsdiq hüququ olan istifadəçilər), <b>3. İmzalama</b>
-                        {' '}(imza hüququ olan MSN rəhbərliyi). Təsdiq hüququnu və imza hüququnu İstifadəçilər
+                        {' '}(həmin sənəd növü üzrə təsdiq hüququ olan istifadəçilərdən seçilir), <b>3. İmzalama</b>
+                        {' '}(imza hüququ olan MSN rəhbərliyindən seçilir). Konkret şəxs seçilməsə, hüququ olan hər kəs edə bilər;
+                        seçilmiş şəxs məzuniyyətdədirsə, hüququ olan digərləri edə bilər. Təsdiq hüququnu və imza hüququnu İstifadəçilər
                         formasından verə bilərsiniz. Mərhələli təsdiq söndürülərsə sənəd birbaşa aktiv olur.
                     </Typography>
                 </Box>
@@ -199,19 +221,25 @@ export default function Page() {
                                                     <Box sx={{display: 'flex', alignItems: 'center', gap: 1, mb: 1}}>
                                                         <Switch size="small" checked={row.stage2_enabled !== false}
                                                                 disabled={saving || !on} sx={switchSx}
-                                                                onChange={(e) => toggleApprovalStage(row, e.target.checked)}/>
+                                                                onChange={(e) => saveRow(row, {stage2_enabled: e.target.checked})}/>
                                                         <Typography sx={{fontSize: 12, color: GOV.textMuted}}>
                                                             {row.stage2_enabled !== false ? 'Təsdiq mərhələsi aktivdir' : 'Təsdiq mərhələsi keçilir'}
                                                         </Typography>
                                                     </Box>
                                                     {row.stage2_enabled !== false && (
-                                                        <UserChips users={row.approver_users}
-                                                                   emptyText="Təsdiq hüququ olan istifadəçi yoxdur"/>
+                                                        <UserSelect
+                                                            users={row.approver_users} value={row.stage2_user} disabled={saving || !on}
+                                                            onChange={(id) => saveRow(row, {stage2_user: id})}
+                                                            emptyLabel="Təsdiq hüququ olan hər kəs"
+                                                            noUsersText="Təsdiq hüququ olan istifadəçi yoxdur"/>
                                                     )}
                                                 </Box>
                                                 <Box component="td" sx={{px: 2.5, py: 2, opacity: on ? 1 : 0.4}}>
-                                                    <UserChips users={row.signer_candidates}
-                                                               emptyText="İmza hüququ olan istifadəçi yoxdur"/>
+                                                    <UserSelect
+                                                        users={row.signer_candidates} value={row.signer_user} disabled={saving || !on}
+                                                        onChange={(id) => saveRow(row, {signer_user: id})}
+                                                        emptyLabel="İmza hüququ olan hər kəs"
+                                                        noUsersText="İmza hüququ olan istifadəçi yoxdur"/>
                                                 </Box>
                                             </Box>
                                         );
