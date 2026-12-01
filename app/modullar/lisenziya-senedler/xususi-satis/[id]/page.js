@@ -14,6 +14,7 @@ import {handleError} from "@/app/utils";
 import {APP_ROUTES} from "@/components/constants";
 import {GOV} from "@/components/theme/govColors";
 import AppShell from "@/components/atoms/AppShell";
+import DocumentHistory from "@/components/atoms/licenses/DocumentHistory";
 import PermitStatusChip from "@/components/atoms/licenses/PermitStatusChip";
 import CertificateEmbed from "@/components/atoms/CertificateEmbed";
 
@@ -181,6 +182,7 @@ export default function Page() {
                         </Box>
                     </SectionCard>
                 )}
+                <DocumentHistory docId={doc.id} refreshKey={doc.status + String(doc.approval_stage)}/>
             </Box>
         </AppShell>
     );
