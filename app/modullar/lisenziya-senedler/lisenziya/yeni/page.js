@@ -53,6 +53,15 @@ export default function Page() {
     const [loadingSchema, setLoadingSchema] = useState(true);
     const [schema, setSchema] = useState(null);
 
+    // Redaktə rejimi: /lisenziya/yeni?edit=<id> - mövcud sənəd (qaralama / yoxlamada) açılır
+    const [editId, setEditId] = useState(null);
+    const [editLoaded, setEditLoaded] = useState(false);
+    const [editDoc, setEditDoc] = useState(null);
+    useEffect(() => {
+        const id = new URLSearchParams(window.location.search).get('edit');
+        if (id) setEditId(id);
+    }, []);
+
     const [persons, setPersons] = useState([]);
     // Sənədi imzalayan şəxs - yalnız rəhbərlik (nazir, nazir müavinləri)
     const [signerOptions, setSignerOptions] = useState([]);
@@ -289,6 +298,49 @@ export default function Page() {
         loadOrganizations();
 
     }, [enqueueSnackbar]);
+
+
+    useEffect(() => {
+        if (!editId || loadingSchema || editLoaded) return;
+        let alive = true;
+        service_api.get(NEXT_API_ENDPOINTS.LICENSES.PERMIT_DETAIL(editId))
+            .then((res) => {
+                if (!alive) return;
+                const d = res.data || {};
+                if (!d.can_edit) {
+                    enqueueSnackbar('Bu sənəd artıq redaktə oluna bilməz (yoxlamadan keçib və ya icazəniz yoxdur).', {variant: 'warning'});
+                    router.replace(`${APP_ROUTES.LISENZIYA}/${editId}`);
+                    return;
+                }
+                setEditDoc(d);
+                setFormValues((prev) => ({...prev, ...(d.form_data || {})}));
+                setApplicant((prev) => ({
+                    ...prev,
+                    organization: d.organization || prev.organization,
+                    applicant_name: d.applicant_name || '',
+                    voen: d.voen || '',
+                    authorized_person: d.authorized_person || '',
+                    fin_kod: d.fin_kod || '', department: d.department || '', position: d.position || '',
+                    phone: d.phone || '', email: d.email || '',
+                }));
+                setSignerId(d.signer || '');
+                setIsConfidential(!!d.is_confidential);
+                // Əvvəl yüklənmiş fayllar: yeni fayl seçilməsə olduğu kimi qalır
+                const existing = {};
+                (d.files || []).forEach((f) => {
+                    existing[f.field_key] = {name: f.original_name || f.field_label, existing: true};
+                });
+                setFiles(existing);
+                setEditLoaded(true);
+            })
+            .catch((e) => {
+                enqueueSnackbar(handleError(e), {variant: 'error'});
+                router.replace(APP_ROUTES.LISENZIYA);
+            });
+        return () => {
+            alive = false;
+        };
+    }, [editId, loadingSchema, editLoaded]);
 
 
     /*
@@ -743,7 +795,7 @@ export default function Page() {
             const fd = new FormData();
 
 
-            fd.append('doc_type', DOC_TYPE);
+            if (!editId) fd.append('doc_type', DOC_TYPE);
 
 
             fd.append('is_confidential', isConfidential ? 'true' : 'false');
@@ -755,7 +807,7 @@ export default function Page() {
             fd.append('voen', applicant.voen);
 
 
-            if (applicant.organization) {
+            if (applicant.organization && !editId) {
 
                 fd.append('organization', applicant.organization);
 
@@ -795,7 +847,8 @@ export default function Page() {
 
             Object.entries(files).forEach(([key, file]) => {
 
-                if (file) {
+                // Əvvəlcədən yüklənmiş fayl (redaktə rejimi) yenidən göndərilmir
+                if (file && !file.existing) {
 
                     fd.append(`file__${key}`, file);
 
@@ -803,6 +856,18 @@ export default function Page() {
 
             });
 
+
+            if (editId) {
+                const r = await service_api.post(NEXT_API_ENDPOINTS.LICENSES.PERMIT_EDIT(editId), fd, {
+                    headers: {'Content-Type': 'multipart/form-data'},
+                });
+                enqueueSnackbar(
+                    r.data?.submitted ? 'Dəyişikliklər saxlanıldı, sənəd yoxlamaya göndərildi.' : 'Dəyişikliklər saxlanıldı.',
+                    {variant: 'success'}
+                );
+                router.push(`${APP_ROUTES.LISENZIYA}/${editId}`);
+                return;
+            }
 
             const res = await service_api.post(NEXT_API_ENDPOINTS.LICENSES.PERMIT_CREATE, fd, {
                 headers: {'Content-Type': 'multipart/form-data'},
@@ -974,7 +1039,7 @@ export default function Page() {
                         fontSize: 24, fontWeight: 800, color: GOV.textPrimary, mb: 0.5
                     }}
                 >
-                    {LICENSE_TITLE} yarat
+                    {editId ? `${LICENSE_TITLE} redaktəsi${editDoc?.number ? ` · ${editDoc.number}` : ''}` : `${LICENSE_TITLE} yarat`}
                 </Typography>
 
                 <Typography
@@ -1723,7 +1788,7 @@ export default function Page() {
                             }
                         }}
                     >
-                        {submitting ? 'Göndərilir...' : 'Yoxlamağa göndər'}
+                        {submitting ? 'Göndərilir...' : (editId ? 'Dəyişiklikləri saxla' : 'Yoxlamağa göndər')}
                     </Button>
 
                 </Box>

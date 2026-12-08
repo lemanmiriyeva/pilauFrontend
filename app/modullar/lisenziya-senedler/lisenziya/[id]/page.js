@@ -3,6 +3,8 @@ import React, {useEffect, useState} from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
+import Button from '@mui/material/Button';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import CircularProgress from '@mui/material/CircularProgress';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -115,7 +117,18 @@ export default function Page() {
                             {doc.number} · {doc.category}
                         </Typography>
                     </Box>
-                    <PermitStatusChip status={doc.status}/>
+                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
+                        {doc.can_edit && (
+                            <Button
+                                variant="outlined" startIcon={<EditOutlinedIcon/>}
+                                onClick={() => router.push(`${APP_ROUTES.LISENZIYA}/yeni?edit=${doc.id}`)}
+                                sx={{textTransform: 'none', fontWeight: 700, fontSize: 13, color: GOV.navy, borderColor: GOV.navy}}
+                            >
+                                Redaktə et
+                            </Button>
+                        )}
+                        <PermitStatusChip status={doc.status}/>
+                    </Box>
                 </Box>
                 <PermitStatusPanel doc={doc} onUpdated={setDoc}/>
 

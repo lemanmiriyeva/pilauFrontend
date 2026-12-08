@@ -89,6 +89,7 @@ export const DJANGO_API_ENDPOINTS = {
         CERTIFICATE_PDF: (id) => API_URL + `/api/licenses/certificates/${id}/pdf/`,
         CERTIFICATE_SIGN: (id) => API_URL + `/api/licenses/certificates/${id}/sign/`,
         PERMIT_UPLOAD_FILES: (id) => API_URL + `/api/licenses/permit-documents/${id}/upload-files/`,
+        PERMIT_EDIT: (id) => API_URL + `/api/licenses/permit-documents/${id}/edit/`,
         PERMIT_OPERATOR_REVIEW: (id) => API_URL + `/api/licenses/permit-documents/${id}/operator-review/`,
         STATS_OVERVIEW: API_URL + "/api/licenses/stats/overview/",
     },
@@ -205,6 +206,7 @@ export const NEXT_API_ENDPOINTS = {
         CERTIFICATE_SIGN: (id) => `licenses/certificates/${id}/sign/`,
         STATS_OVERVIEW: "licenses/stats-overview/",
         PERMIT_UPLOAD_FILES: (id) => `licenses/permit-documents/${id}/upload-files/`,
+        PERMIT_EDIT: (id) => `licenses/permit-documents/${id}/edit/`,
         PERMIT_OPERATOR_REVIEW: (id) => `licenses/permit-documents/${id}/operator-review/`,
     },
     WORKFLOW: {
