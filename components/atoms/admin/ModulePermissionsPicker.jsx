@@ -19,8 +19,6 @@ const STATUS_FIELDS = [{
 }, {
     key: "can_edit", label: "REDAKTƏ"
 }, {
-    key: "can_approve", label: "TƏSDİQ"
-}, {
     key: "can_delete", label: "SİLMƏ"
 }];
 
@@ -314,7 +312,7 @@ export default function ModulePermissionsPicker({
 
                             can_edit: !!first.can_edit,
 
-                            can_approve: !!first.can_approve,
+                            can_approve: false,
 
                             can_delete: !!first.can_delete
 

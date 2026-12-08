@@ -829,7 +829,6 @@ export default function Page() {
 
 
 
-            fd.append('email', applicant.email);
 
 
             /*
@@ -1347,20 +1346,20 @@ export default function Page() {
                             <TextField
                                 select
                                 size="small"
-                                label="İmzalayan şəxs (rəhbərlik)"
+                                label="İmzalayan şəxs"
                                 value={signerId}
                                 onChange={(e) => setSignerId(e.target.value)}
                                 helperText="Nazir və ya nazir müavini - sənədin aşağısında adı, vəzifəsi və imza xətti görünəcək."
                             >
                                 <MenuItem value="">Seçilməyib</MenuItem>
                                 {signerOptions.map((u) => (
-                                    <MenuItem key={u.id} value={u.id}>
-                                        {u.full_name}{u.position ? ` - ${u.position}` : ''}
+                                    <MenuItem key={u.id} value={u.id} disabled={!!u.on_leave}>
+                                        {u.full_name}{u.position ? ` - ${u.position}` : ''}{u.on_leave ? ' (məzuniyyətdə)' : ''}
                                     </MenuItem>
                                 ))}
                                 {signerOptions.length === 0 && (
                                     <MenuItem disabled value="__none">
-                                        Rəhbərlik üzvü tapılmadı (istifadəçi formasında "Rəhbərlik" işarələyin)
+                                        İmza hüququ olan istifadəçi tapılmadı (istifadəçi formasında "İmza hüququ" işarələyin)
                                     </MenuItem>
                                 )}
                             </TextField>
@@ -1372,14 +1371,7 @@ export default function Page() {
                             
 
 
-                            <TextField
-                                size="small"
-                                label="Elektron poçt ünvanı"
-                                value={applicant.email}
-                                onChange={(e) => setApplicant((p) => ({
-                                    ...p, email: e.target.value
-                                }))}
-                            />
+
 
 
                             

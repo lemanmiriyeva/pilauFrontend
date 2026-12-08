@@ -32,7 +32,6 @@ export const APP_ROUTES = {
     XUSUSI_SATIS_YENI: "/modullar/lisenziya-senedler/xususi-satis/yeni",
     EDV_GUZESTI: "/modullar/lisenziya-senedler/edv-guzesti",
     EDV_GUZESTI_YENI: "/modullar/lisenziya-senedler/edv-guzesti/yeni",
-    QURUM_YOXLAMASI_ICAZELERI: "/lisenziya-icazeleri/qurum-yoxlamasi",
     TESDIQ_HUQUQLARI: "/lisenziya-icazeleri/tesdiq-huquqlari",
     TESDIQ_AXINI: "/lisenziya-icazeleri/tesdiq-axini",
     YOXLAMALARIM: "/lisenziya-icazeleri/yoxlamalarim",

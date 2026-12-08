@@ -4,7 +4,6 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 import Button from '@mui/material/Button';
-import LinearProgress from '@mui/material/LinearProgress';
 import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -37,7 +36,7 @@ function QuotaPanel({me}) {
         return (
             <Box sx={{p: 2, mb: 3, borderRadius: 2, backgroundColor: '#E8F5EC', border: '1px solid #A7D5B5'}}>
                 <Typography sx={{fontSize: 13, color: '#1E7A3C', fontWeight: 700}}>
-                    Baş admin olaraq limitsiz yoxlama apara bilərsiniz.
+                    Baş admin olaraq bütün sənədləri yoxlaya bilərsiniz.
                 </Typography>
             </Box>
         );
@@ -52,33 +51,16 @@ function QuotaPanel({me}) {
         );
     }
 
-    const pct = Math.min(100, Math.round((me.round_count / Math.max(1, me.max_per_round)) * 100));
-    if (me.manual_override && me.is_enabled) {
-        return (
-            <Box sx={{p: 2, mb: 3, borderRadius: 2, backgroundColor: '#E7EEFA', border: '1px solid #A9C0EA'}}>
-                <Typography sx={{fontSize: 13, color: '#1F4E9A', fontWeight: 700}}>
-                    Baş admin sizi limitdən azad edib - o söndürənə qədər yoxlama apara bilərsiniz. Bu dövr: {me.round_count} yoxlama.
-                </Typography>
-            </Box>
-        );
-    }
     return (
         <Box sx={{
-            p: 2.5, mb: 3, borderRadius: 2, backgroundColor: '#fff',
+            p: 2, mb: 3, borderRadius: 2, backgroundColor: '#fff',
             border: `1px solid ${me.is_enabled ? GOV.cardBorder : '#F0B4AE'}`,
         }}>
-            <Box sx={{display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 1}}>
-                <Typography sx={{fontSize: 13.5, fontWeight: 800, color: GOV.textPrimary}}>
-                    Dövr #{me.round_number}: {me.round_count} / {me.max_per_round} yoxlama
-                </Typography>
-                <Typography sx={{fontSize: 12.5, color: GOV.textMuted}}>Bu gün yoxladığınız: {me.reviewed_today}</Typography>
-            </Box>
-            <LinearProgress
-                variant="determinate" value={pct}
-                sx={{height: 8, borderRadius: 4, backgroundColor: GOV.pageBg, '& .MuiLinearProgress-bar': {backgroundColor: me.is_enabled ? GOV.navy : '#D92D20'}}}
-            />
+            <Typography sx={{fontSize: 13, color: GOV.textMuted}}>
+                Sizə yalnız özünüzün yaratdığınız sənədlər düşür. Bu gün yoxladığınız: <b>{me.reviewed_today}</b>
+            </Typography>
             {!me.is_enabled && (
-                <Typography sx={{fontSize: 13, color: '#B42318', mt: 1.5, fontWeight: 600}}>
+                <Typography sx={{fontSize: 13, color: '#B42318', mt: 1, fontWeight: 600}}>
                     {me.disabled_message}
                 </Typography>
             )}

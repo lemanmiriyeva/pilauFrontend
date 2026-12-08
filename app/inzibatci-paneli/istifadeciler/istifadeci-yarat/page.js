@@ -37,6 +37,9 @@ export default function Page() {
                 birth_date: form.birth_date || null,
                 is_org_admin: Boolean(form.is_org_admin),
                 rehber_kadr: Boolean(form.rehber_kadr),
+                can_sign: Boolean(form.can_sign),
+                on_leave: Boolean(form.on_leave),
+                leave_until: form.leave_until || null,
             });
             enqueueSnackbar('İstifadəçi uğurla yaradıldı. İlkin şifrə: AA123456! - istifadəçi ilk girişdə 2FA qurub yeni şifrə təyin edəcək.', {variant: 'success'});
             router.push(APP_ROUTES.INZIBATCI_ISTIFADECILER);

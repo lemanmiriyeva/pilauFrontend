@@ -38,6 +38,9 @@ const emptyForm = {
 
     is_org_admin: false,
     rehber_kadr: false,
+    can_sign: false,
+    on_leave: false,
+    leave_until: "",
 };
 
 
@@ -241,6 +244,12 @@ export default function UserForm({
 
         rehber_kadr: Boolean(initialData?.rehber_kadr),
 
+        can_sign: Boolean(initialData?.can_sign),
+
+        on_leave: Boolean(initialData?.on_leave),
+
+        leave_until: initialData?.leave_until || "",
+
     });
 
 
@@ -250,6 +259,10 @@ export default function UserForm({
         }
     }, [restrictedAdmin, me]);
 
+
+    // Seçilmiş təşkilat MSN-dirmi (imza hüququ yalnız MSN işçilərinə verilir)
+    const [orgCode, setOrgCode] = useState(null);
+    const isMsnOrg = orgCode === "msn" || orgCode === "MSN";
 
     const [idCardSeries, setIdCardSeries] = useState(initialParsedIdCard.series);
 
@@ -827,6 +840,12 @@ export default function UserForm({
             */
             is_org_admin: Boolean(form.is_org_admin),
 
+            can_sign: isMsnOrg ? Boolean(form.can_sign) : false,
+
+            on_leave: Boolean(form.on_leave),
+
+            leave_until: form.on_leave && form.leave_until ? form.leave_until : null,
+
             modules,
 
             approver_doc_types: docTypes.map((dt) => ({
@@ -948,6 +967,7 @@ export default function UserForm({
                     value={form.organization}
                     onChange={handleOrganizationChange}
                     disabled={restrictedAdmin}
+                    onResolve={(o) => setOrgCode(o ? o.code : null)}
                     error={!!errors.organization}
                     helperText={errors.organization}
                     required
@@ -1204,22 +1224,50 @@ export default function UserForm({
                         }}
                     />
 
-                    {!restrictedAdmin && (
+                    {!restrictedAdmin && isMsnOrg && (
                         <FormControlLabel
                             control={<Checkbox
-                                checked={Boolean(form.rehber_kadr)}
-                                onChange={(e) => setForm((f) => ({...f, rehber_kadr: e.target.checked}))}
+                                checked={Boolean(form.can_sign)}
+                                onChange={(e) => setForm((f) => ({...f, can_sign: e.target.checked}))}
                                 sx={{color: GOV.navy, "&.Mui-checked": {color: GOV.navy}}}
                             />}
                             label={<Box>
                                 <Typography sx={{fontSize: 13, fontWeight: 700, color: GOV.navy}}>
-                                    Rəhbərlik (nazir / nazir müavini)
+                                    İmza hüququ (rəhbərlik)
                                 </Typography>
                                 <Typography sx={{fontSize: 11.5, color: GOV.textMuted, mt: 0.25}}>
-                                    Sənədi imzalayan şəxs kimi seçilə bilər və bütün təşkilatların datasını görür.
+                                    İmzalama mərhələsində sənədi imzalaya bilər və "İmzalayan şəxs" siyahısında görünər.
+                                    Yalnız MSN işçilərinə verilir.
                                 </Typography>
                             </Box>}
                             sx={{alignItems: "flex-start", ml: 0, mt: 1}}
+                        />
+                    )}
+
+                    <FormControlLabel
+                        control={<Checkbox
+                            checked={Boolean(form.on_leave)}
+                            onChange={(e) => setForm((f) => ({...f, on_leave: e.target.checked}))}
+                            sx={{color: GOV.navy, "&.Mui-checked": {color: GOV.navy}}}
+                        />}
+                        label={<Box>
+                            <Typography sx={{fontSize: 13, fontWeight: 700, color: GOV.navy}}>
+                                Məzuniyyətdədir
+                            </Typography>
+                            <Typography sx={{fontSize: 11.5, color: GOV.textMuted, mt: 0.25}}>
+                                Məzuniyyətdə olan işçiyə bildiriş göndərilmir və imzalayan şəxs kimi seçilə bilmir.
+                            </Typography>
+                        </Box>}
+                        sx={{alignItems: "flex-start", ml: 0, mt: 1}}
+                    />
+
+                    {form.on_leave && (
+                        <TextField
+                            type="date" size="small" label="Məzuniyyətin bitmə tarixi (könüllü)"
+                            value={form.leave_until || ""}
+                            onChange={(e) => setForm((f) => ({...f, leave_until: e.target.value}))}
+                            InputLabelProps={{shrink: true}}
+                            sx={{mt: 1, maxWidth: 280}}
                         />
                     )}
 
@@ -1250,7 +1298,7 @@ export default function UserForm({
                         fontSize: 13, fontWeight: 700, color: GOV.navy, mb: 0.25
                     }}
                 >
-                    İmzalama / Təsdiq hüquqları (MSN)
+                    Təsdiq hüququ
                 </Typography>
 
                 <Typography
@@ -1258,8 +1306,7 @@ export default function UserForm({
                         fontSize: 11.5, color: GOV.textMuted, mb: 1.5
                     }}
                 >
-                    İşarələnmiş kateqoriyalar üzrə istifadəçi 2-ci mərhələ (son) təsdiqini verə
-                    və "Təsdiq axını" ekranında İmzalayan şəxs olaraq seçilə biləcək.
+                    İşarələnmiş sənəd növləri üzrə istifadəçi "Təsdiq" mərhələsində sənədi təsdiq edə biləcək.
                 </Typography>
 
                 {loadingDocTypes ? (

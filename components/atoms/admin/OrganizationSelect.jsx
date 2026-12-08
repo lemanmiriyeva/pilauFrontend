@@ -7,13 +7,13 @@ import {NEXT_API_ENDPOINTS} from "@/app/urls";
 
 function flatten(nodes, depth = 0, out = []) {
     (nodes || []).forEach((n) => {
-        out.push({id: n.id, full_name: n.full_name, depth});
+        out.push({id: n.id, full_name: n.full_name, code: n.code, depth});
         if (n.children && n.children.length) flatten(n.children, depth + 1, out);
     });
     return out;
 }
 
-export default function OrganizationSelect({value, onChange, label = "Təşkilat", required = false, error, helperText, disabled = false}) {
+export default function OrganizationSelect({value, onChange, label = "Təşkilat", required = false, error, helperText, disabled = false, onResolve}) {
     const [options, setOptions] = useState([]);
 
     useEffect(() => {
@@ -26,6 +26,11 @@ export default function OrganizationSelect({value, onChange, label = "Təşkilat
             }
         })();
     }, []);
+
+    // Seçilmiş təşkilatın tam məlumatını (məs. code) valideynə bildirir
+    useEffect(() => {
+        if (onResolve) onResolve(options.find((o) => String(o.id) === String(value)) || null);
+    }, [options, value]);
 
     return (
         <TextField

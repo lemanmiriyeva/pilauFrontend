@@ -3,12 +3,10 @@ import React, {useState} from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
-import CircularProgress from '@mui/material/CircularProgress';
 import {useRouter} from "next/navigation";
 import {APP_ROUTES} from "@/components/constants";
 import {GOV} from "@/components/theme/govColors";
 import AppShell from "@/components/atoms/AppShell";
-import ApprovalFlowTab from "@/components/atoms/organizations/profile/ApprovalFlowTab";
 
 /** Qurum admini üçün: öz təşkilatının təsdiq axını (Nazirlik admini ümumi səhifəni istifadə edir). */
 export default function Page() {
@@ -29,9 +27,15 @@ export default function Page() {
                     {' / '}<span>Təsdiq axını</span>
                 </Typography>
                 <Typography sx={{fontSize: 22, fontWeight: 800, color: GOV.textPrimary, mb: 3}}>Təsdiq axını</Typography>
-                {user?.organization
-                    ? <ApprovalFlowTab orgId={user.organization}/>
-                    : <Box sx={{py: 6, textAlign: 'center'}}><CircularProgress size={28}/></Box>}
+                <Box sx={{
+                    backgroundColor: '#fff', border: `1px solid ${GOV.cardBorder}`, borderRadius: 2, p: 3, maxWidth: 720,
+                }}>
+                    <Typography sx={{fontSize: 14, color: GOV.textPrimary, lineHeight: 1.7}}>
+                        Qurum səviyyəsində təsdiq mərhələsi ləğv edilib. Sənədlər 3 mərhələdən keçir:
+                        <b> Yoxlama</b> (operator), <b>Təsdiq</b> (təsdiq hüququ olan istifadəçilər) və
+                        <b> İmzalama</b> (imza hüququ olan MSN rəhbərliyi). Bu mərhələləri Nazirlik admini tənzimləyir.
+                    </Typography>
+                </Box>
             </Box>
         </AppShell>
     );

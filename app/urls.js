@@ -81,6 +81,7 @@ export const DJANGO_API_ENDPOINTS = {
         PERMIT_DETAIL: (id) => API_URL + `/api/licenses/permit-documents/${id}/`,
         PERMIT_CREATE: API_URL + "/api/licenses/permit-documents/",
         PERMIT_APPROVE: (id) => API_URL + `/api/licenses/permit-documents/${id}/approve/`,
+        PERMIT_HISTORY: (id) => API_URL + `/api/licenses/permit-documents/${id}/history/`,
         PERMIT_REJECT: (id) => API_URL + `/api/licenses/permit-documents/${id}/reject/`,
         APPROVAL_SETTINGS: API_URL + "/api/licenses/approval-settings/",
         CERTIFICATE_LIST: API_URL + "/api/licenses/certificates/",
@@ -105,10 +106,15 @@ export const DJANGO_API_ENDPOINTS = {
         NOTIFICATIONS_READ: (id) => API_URL + `/api/workflow/notifications/${id}/read/`,
         OPERATORS: API_URL + "/api/workflow/operators/",
         OPERATOR: (id) => API_URL + `/api/workflow/operators/${id}/`,
+        OPERATOR_WORKS: (id) => API_URL + `/api/workflow/operators/${id}/works/`,
         OPERATOR_SETTINGS: API_URL + "/api/workflow/operators/settings/",
         OPERATOR_QUEUE: API_URL + "/api/workflow/operator-queue/",
         OPERATOR_CANDIDATES: API_URL + "/api/workflow/operators/candidates/",
         OPERATOR_ACTIVITY: API_URL + "/api/workflow/operators/activity/",
+    },
+    AUDIT: {
+        HISTORY: API_URL + "/api/audit/history/",
+        SECURITY: API_URL + "/api/audit/security/",
     },
 }
 
@@ -197,6 +203,7 @@ export const NEXT_API_ENDPOINTS = {
         PERMIT_DETAIL: (id) => `licenses/permit-documents/${id}/`,
         PERMIT_CREATE: "licenses/permit-documents-create/",
         PERMIT_APPROVE: (id) => `licenses/permit-documents/${id}/approve/`,
+        PERMIT_HISTORY: (id) => `licenses/permit-documents/${id}/history/`,
         PERMIT_REJECT: (id) => `licenses/permit-documents/${id}/reject/`,
         APPROVAL_SETTINGS: "licenses/approval-settings/",
         CERTIFICATE_LIST: "licenses/certificates/",
@@ -221,9 +228,14 @@ export const NEXT_API_ENDPOINTS = {
         NOTIFICATIONS_READ: (id) => `workflow/notifications/${id}/read/`,
         OPERATORS: "workflow/operators/",
         OPERATOR: (id) => `workflow/operators/${id}/`,
+        OPERATOR_WORKS: (id) => `workflow/operators/${id}/works/`,
         OPERATOR_SETTINGS: "workflow/operators/settings/",
         OPERATOR_QUEUE: "workflow/operator-queue/",
         OPERATOR_CANDIDATES: "workflow/operators/candidates/",
         OPERATOR_ACTIVITY: "workflow/operators/activity/",
+    },
+    AUDIT: {
+        HISTORY: "audit/history/",
+        SECURITY: "audit/security/",
     },
 }
