@@ -17,6 +17,7 @@ import {APP_ROUTES} from "@/components/constants";
 import {GOV} from "@/components/theme/govColors";
 import AppShell from "@/components/atoms/AppShell";
 import DocumentHistory from "@/components/atoms/licenses/DocumentHistory";
+import OperatorReviewBar from "@/components/atoms/licenses/OperatorReviewBar";
 import PermitStatusChip from "@/components/atoms/licenses/PermitStatusChip";
 import CertificateEmbed from "@/components/atoms/CertificateEmbed";
 import PermitStatusPanel from "@/components/atoms/licenses/PermitStatusPanel";
@@ -196,6 +197,7 @@ export default function Page() {
                         </Box>
                     </SectionCard>
                 )}
+                <OperatorReviewBar doc={doc} onUpdated={setDoc} editHref={`${APP_ROUTES.LISENZIYA}/yeni?edit=${doc.id}`}/>
                 <DocumentHistory docId={doc.id} refreshKey={doc.status + String(doc.approval_stage)}/>
             </Box>
         </AppShell>

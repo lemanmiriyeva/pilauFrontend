@@ -14,6 +14,7 @@ import {useRouter, useParams} from "next/navigation";
 import {useSnackbar} from "notistack";
 import {service_api} from "@/app/service";
 import {NEXT_API_ENDPOINTS} from "@/app/urls";
+import {afterPermitCreate} from "@/components/atoms/licenses/permitSubmit";
 import {handleError} from "@/app/utils";
 import {APP_ROUTES} from "@/components/constants";
 import {GOV} from "@/components/theme/govColors";
@@ -191,11 +192,14 @@ export default function Page() {
             Object.entries(files).forEach(([key, file]) => {
                 if (file) fd.append(`file__${key}`, file);
             });
-            await service_api.post(NEXT_API_ENDPOINTS.LICENSES.PERMIT_CREATE, fd, {
+            const res = await service_api.post(NEXT_API_ENDPOINTS.LICENSES.PERMIT_CREATE, fd, {
                 headers: {'Content-Type': 'multipart/form-data'},
             });
-            enqueueSnackbar('İcazə sənədi yoxlamaya göndərildi.', {variant: 'success'});
-            router.push(APP_ROUTES.EDV_GUZESTI);
+            afterPermitCreate({
+                data: res.data, router, enqueueSnackbar,
+                successMessage: 'İcazə sənədi yaradıldı - yoxlayın.',
+                listRoute: APP_ROUTES.EDV_GUZESTI,
+            });
         } catch (e) {
             enqueueSnackbar(handleError(e), {variant: 'error'});
         } finally {
@@ -416,7 +420,7 @@ export default function Page() {
                             '&:hover': {backgroundColor: GOV.navyMid},
                         }}
                     >
-                        {submitting ? 'Göndərilir...' : 'Yoxlamağa göndər'}
+                        {submitting ? 'Göndərilir...' : 'Yoxla'}
                     </Button>
                 </Box>
             </Box>

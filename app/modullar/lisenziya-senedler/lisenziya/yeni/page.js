@@ -776,7 +776,7 @@ export default function Page() {
     |--------------------------------------------------------------------------
     */
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (sendToApproval = false) => {
 
         if (!validate()) {
 
@@ -860,10 +860,16 @@ export default function Page() {
                 const r = await service_api.post(NEXT_API_ENDPOINTS.LICENSES.PERMIT_EDIT(editId), fd, {
                     headers: {'Content-Type': 'multipart/form-data'},
                 });
-                enqueueSnackbar(
-                    r.data?.submitted ? 'Dəyişikliklər saxlanıldı, sənəd yoxlamaya göndərildi.' : 'Dəyişikliklər saxlanıldı.',
-                    {variant: 'success'}
-                );
+                if (sendToApproval === true) {
+                    // Redaktədən sonra: yoxlama uğurlu - sənəd təsdiq hüququ olan şəxsə göndərilir
+                    await service_api.post(NEXT_API_ENDPOINTS.LICENSES.PERMIT_OPERATOR_REVIEW(editId), {decision: 'ugurlu', comment: ''});
+                    enqueueSnackbar('Dəyişikliklər saxlanıldı, sənəd təsdiqə göndərildi.', {variant: 'success'});
+                } else {
+                    enqueueSnackbar(
+                        r.data?.submitted ? 'Dəyişikliklər saxlanıldı, sənəd yoxlamaya göndərildi.' : 'Dəyişikliklər saxlanıldı.',
+                        {variant: 'success'}
+                    );
+                }
                 router.push(`${APP_ROUTES.LISENZIYA}/${editId}`);
                 return;
             }
@@ -1770,7 +1776,7 @@ export default function Page() {
 
                     <Button
                         variant="contained"
-                        onClick={handleSubmit}
+                        onClick={() => handleSubmit(false)}
                         disabled={submitting}
                         sx={{
                             backgroundColor: GOV.navy, textTransform: 'none', fontWeight: 700, fontSize: 13,
@@ -1780,8 +1786,22 @@ export default function Page() {
                             }
                         }}
                     >
-                        {submitting ? 'Göndərilir...' : (editId ? 'Dəyişiklikləri saxla' : 'Yoxlamağa göndər')}
+                        {submitting ? 'Göndərilir...' : (editId ? 'Dəyişiklikləri saxla' : 'Yoxla')}
                     </Button>
+
+                    {editId && editDoc?.can_review && (
+                        <Button
+                            variant="contained"
+                            onClick={() => handleSubmit(true)}
+                            disabled={submitting}
+                            sx={{
+                                backgroundColor: '#1E7A3C', textTransform: 'none', fontWeight: 700, fontSize: 13,
+                                '&:hover': {backgroundColor: '#17632f'}
+                            }}
+                        >
+                            {submitting ? 'Göndərilir...' : 'Təsdiqə göndər'}
+                        </Button>
+                    )}
 
                 </Box>
 
