@@ -1,7 +1,7 @@
 /**
  * Yeni sənəd yaradıldıqdan sonra: backend sənədi 'qaralama' (natamam) və ya 'yoxlamada' qaytarır.
  * - Natamam -> istifadəçi sənədin detalına yönləndirilir (çatışmayan faylları orada yükləyir).
- * - Tam    -> əvvəlki kimi siyahı səhifəsinə qayıdır.
+ * - Tam    -> sənədin detalı yenidən açılır; aşağıda yoxlama düymələri (İmtina / Redaktə / Uğurlu) görünür.
  */
 import {docTypeDetailRoute} from "@/components/atoms/reports/docTypeRoutes";
 
@@ -16,5 +16,5 @@ export function afterPermitCreate({data, router, enqueueSnackbar, successMessage
         return;
     }
     enqueueSnackbar(successMessage, {variant: 'success'});
-    router.push(listRoute);
+    router.push(data?.id ? docTypeDetailRoute(data.doc_type, data.id) : listRoute);
 }

@@ -99,8 +99,8 @@ export default function PermitStatusPanel({doc, onUpdated}) {
 
     if (doc.status === 'yoxlamada') {
         return (
-            <Banner tone="info" title="Operator yoxlamasındadır">
-                Qurum təsdiqindən keçib, indi MSN operatorları tərəfindən yoxlanılır. Yoxlama uğurlu olduqda avtomatik təsdiq hüququ olan şəxsə göndəriləcək.
+            <Banner tone="info" title="Yoxlamadadır">
+                Sənədi yaradan şəxs məlumatları yoxlayır. Uğurlu olduqda sənəd təsdiq hüququ olan şəxsə göndəriləcək.
             </Banner>
         );
     }
