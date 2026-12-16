@@ -1786,7 +1786,7 @@ export default function Page() {
                             }
                         }}
                     >
-                        {submitting ? 'Göndərilir...' : (editId ? 'Dəyişiklikləri saxla' : 'Yoxla')}
+                        {submitting ? 'Göndərilir...' : (editId ? 'Dəyişiklikləri saxla' : (filesComplete ? 'Yoxla' : 'Qaralama kimi saxla'))}
                     </Button>
 
                     {editId && editDoc?.can_review && (
